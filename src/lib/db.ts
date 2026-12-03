@@ -135,6 +135,49 @@ const CSE_TIMETABLE: [number, number, string][] = [
   [6, 1, "BCS515D"], [6, 2, "BCS502"], [6, 3, "MINI PROJ"], [6, 4, "MINI PROJ"], [6, 5, "SPORTS"], [6, 6, "SPORTS"], [6, 7, "SPORTS"],
 ];
 
+/** CSE subjects for every semester; Semester V uses the real BCET timetable. */
+const CSE_SEMESTER_SUBJECTS: Record<
+  number,
+  { code: string; name: string; faculty: string; room: string }[]
+> = {
+  1: [
+    { code: "BCS101", name: "Engineering Mathematics I", faculty: "Dr. S. Ramesh", room: "C-101" },
+    { code: "BCS102", name: "Engineering Physics", faculty: "Prof. A. Kavitha", room: "C-101" },
+    { code: "BCS103", name: "Basic Electrical Engineering", faculty: "Dr. M. Balaji", room: "C-102" },
+  ],
+  2: [
+    { code: "BCS201", name: "Engineering Mathematics II", faculty: "Dr. S. Ramesh", room: "C-101" },
+    { code: "BCS202", name: "Engineering Chemistry", faculty: "Prof. L. Meena", room: "C-101" },
+    { code: "BCS203", name: "C Programming", faculty: "Prof. K. Arun", room: "Lab-1" },
+  ],
+  3: [
+    { code: "BCS301", name: "Data Structures", faculty: "Dr. R. Meenakshi", room: "C-201" },
+    { code: "BCS302", name: "Digital Logic Design", faculty: "Prof. H. Anitha", room: "C-201" },
+    { code: "BCS303", name: "Object Oriented Programming", faculty: "Prof. M. Karthik", room: "C-202" },
+  ],
+  4: [
+    { code: "BCS401", name: "Design and Analysis of Algorithms", faculty: "Dr. A. Nithya", room: "C-201" },
+    { code: "BCS402", name: "Operating Systems", faculty: "Prof. K. Arun", room: "C-201" },
+    { code: "BCS403", name: "Database Management Systems", faculty: "Dr. S. Priya", room: "C-202" },
+  ],
+  5: CSE_SUBJECTS,
+  6: [
+    { code: "BCS601", name: "Computer Networks", faculty: "Prof. V. Ganesh", room: "C-301" },
+    { code: "BCS602", name: "Software Engineering", faculty: "Dr. A. Nithya", room: "C-301" },
+    { code: "BCS603", name: "Web Technologies", faculty: "Prof. M. Karthik", room: "Lab-1" },
+  ],
+  7: [
+    { code: "BCS701", name: "Machine Learning", faculty: "Dr. P. Divya", room: "C-401" },
+    { code: "BCS702", name: "Cloud Computing", faculty: "Prof. S. Rahul", room: "C-401" },
+    { code: "BCS703", name: "Big Data Analytics", faculty: "Dr. L. Shalini", room: "C-402" },
+  ],
+  8: [
+    { code: "BCS801", name: "Major Project", faculty: "Project Guide", room: "Lab-2" },
+    { code: "BCS802", name: "Internship", faculty: "Internship Coordinator", room: "C-401" },
+    { code: "BCS803", name: "Professional Elective", faculty: "Dr. T. Kavya", room: "C-401" },
+  ],
+};
+
 /** Activities that are not subjects. */
 const ACTIVITY_LABELS: Record<string, string> = {
   LIB: "Library",
@@ -208,23 +251,47 @@ function seed(database: Database.Database) {
       deptIds[dept.code] = Number(insertDept.run(dept.code, dept.name).lastInsertRowid);
     }
 
-    /* ── CSE Semester V: real timetable ── */
+    /* ── CSE: every semester (Semester V uses the real timetable) ── */
     const cseId = deptIds["CSE"];
-    const cseSubjectIds: Record<string, number> = {};
-    for (const s of CSE_SUBJECTS) {
-      cseSubjectIds[s.code] = Number(
-        insertSubject.run(cseId, 5, s.code, s.name, s.faculty, s.room).lastInsertRowid
-      );
-    }
+    for (let sem = 1; sem <= 8; sem++) {
+      const subjects = CSE_SEMESTER_SUBJECTS[sem];
+      const ids: Record<string, number> = {};
+      for (const s of subjects) {
+        ids[s.code] = Number(
+          insertSubject.run(cseId, sem, s.code, s.name, s.faculty, s.room).lastInsertRowid
+        );
+      }
 
-    for (const [day, period, key] of CSE_TIMETABLE) {
-      const slot = PERIODS.find((p) => p.period === period)!;
-      const subjectId = cseSubjectIds[key] ?? null;
-      const label = subjectId ? null : ACTIVITY_LABELS[key] ?? key;
-      const room = subjectId
-        ? CSE_SUBJECTS.find((s) => s.code === key)?.room ?? null
-        : null;
-      insertSlot.run(cseId, 5, subjectId, label, day, period, slot.start, slot.end, room, null);
+      if (sem === 5) {
+        for (const [day, period, key] of CSE_TIMETABLE) {
+          const slot = PERIODS.find((p) => p.period === period)!;
+          const subjectId = ids[key] ?? null;
+          const label = subjectId ? null : ACTIVITY_LABELS[key] ?? key;
+          const room = subjectId
+            ? subjects.find((s) => s.code === key)?.room ?? null
+            : null;
+          insertSlot.run(cseId, sem, subjectId, label, day, period, slot.start, slot.end, room, null);
+        }
+      } else {
+        for (let day = 1; day <= 5; day++) {
+          for (let p = 0; p < 3; p++) {
+            const idx = (day + p) % subjects.length;
+            const slot = PERIODS[p];
+            insertSlot.run(
+              cseId,
+              sem,
+              ids[subjects[idx].code],
+              null,
+              day,
+              slot.period,
+              slot.start,
+              slot.end,
+              subjects[idx].room,
+              null
+            );
+          }
+        }
+      }
     }
 
     /* ── Other departments: simple Semester V demo ── */

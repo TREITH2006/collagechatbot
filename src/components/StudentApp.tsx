@@ -50,7 +50,7 @@ const STORAGE_KEY = "campus.scope";
 
 const SUGGESTIONS = [
   "What classes are scheduled today?",
-  "May I attend the fourth period?",
+  "What classes are scheduled tomorrow?",
   "Which events are scheduled this week?",
   "When is the next examination?",
 ];
@@ -270,13 +270,13 @@ export default function StudentApp({ collegeName }: { collegeName: string }) {
     );
   }
 
-  const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
+  const nextExam = overview?.calendar.find((c) => c.type === "exam");
 
   return (
     <div className="flex h-dvh flex-col">
       {/* Header */}
       <header className="glass sticky top-0 z-20 shrink-0 border-b">
-        <div className="mx-auto flex max-w-[1200px] items-center gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-[1440px] items-center gap-3 px-5 py-3">
           <Logo size={36} />
           <div className="min-w-0">
             <p className="truncate font-display text-[15px] font-semibold leading-tight">
@@ -289,7 +289,7 @@ export default function StudentApp({ collegeName }: { collegeName: string }) {
             <div className="flex rounded-full border border-line bg-white/60 p-0.5 backdrop-blur">
               <button
                 onClick={() => setView("assistant")}
-                className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                className={`pressable rounded-full px-3 py-1.5 text-xs font-medium ${
                   view === "assistant"
                     ? "bg-brand text-white shadow-sm"
                     : "text-muted hover:text-ink"
@@ -299,7 +299,7 @@ export default function StudentApp({ collegeName }: { collegeName: string }) {
               </button>
               <button
                 onClick={() => setView("calendar")}
-                className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                className={`pressable rounded-full px-3 py-1.5 text-xs font-medium ${
                   view === "calendar"
                     ? "bg-brand text-white shadow-sm"
                     : "text-muted hover:text-ink"
@@ -311,7 +311,7 @@ export default function StudentApp({ collegeName }: { collegeName: string }) {
 
             <button
               onClick={() => setShowPicker(true)}
-              className="hidden items-center gap-1.5 rounded-full border border-line bg-white/60 px-3 py-1.5 text-xs font-medium backdrop-blur transition hover:border-brand/40 sm:inline-flex"
+              className="pressable hidden items-center gap-1.5 rounded-full border border-line bg-white/60 px-3 py-1.5 text-xs font-medium backdrop-blur transition hover:border-brand/40 sm:inline-flex"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-brand" />
               {dept.code} · Sem {semester}
@@ -330,7 +330,7 @@ export default function StudentApp({ collegeName }: { collegeName: string }) {
 
       {view === "calendar" ? (
         <div className="thin-scroll flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[1200px] px-4 py-6">
+          <div className="mx-auto w-full max-w-[1440px] px-5 py-6">
             <CalendarView
               items={calendarItems}
               title="Academic Calendar"
@@ -339,62 +339,111 @@ export default function StudentApp({ collegeName }: { collegeName: string }) {
           </div>
         </div>
       ) : (
-        <div className="mx-auto flex w-full max-w-[1200px] flex-1 gap-6 overflow-hidden px-4">
-          {/* Chat column */}
-          <main className="flex min-w-0 flex-1 flex-col">
-            <div ref={scrollRef} className="thin-scroll flex-1 overflow-y-auto py-6">
-              {messages.length === 0 ? (
-                <div className="mx-auto max-w-xl animate-fade-up pt-4">
-                  <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-white/60 px-3 py-1 text-[11px] font-medium text-muted backdrop-blur">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    {dept.code} · Semester {semester}
-                  </div>
-                  <h2 className="font-display text-3xl leading-tight tracking-tight">
-                    How may I assist you today?
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
-                    You may ask about your timetable, attendance, announcements, events
-                    or the academic calendar.
-                  </p>
-
-                  <div className="mt-6 grid gap-2 sm:grid-cols-2">
-                    {SUGGESTIONS.map((s) => (
-                      <button
-                        key={s}
-                        onClick={() => send(s)}
-                        className="group flex items-center justify-between gap-3 rounded-xl border border-line bg-white/60 px-3.5 py-3 text-left text-sm backdrop-blur transition hover:border-brand/40 hover:bg-white/85"
-                      >
-                        <span>{s}</span>
-                        <ChevronRight className="h-4 w-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-brand" />
-                      </button>
-                    ))}
-                  </div>
-
-                  {overview && overview.today.classes.length > 0 && (
-                    <div className="card mt-6 p-4 xl:hidden">
-                      <div className="mb-2 flex items-center justify-between">
-                        <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
-                          Today
-                        </h3>
-                        <span className="text-[11px] text-muted">
-                          {overview.today.dayName}
-                        </span>
+        <div className="mx-auto flex w-full max-w-[1440px] flex-1 gap-5 overflow-hidden px-5">
+          {/* Left rail */}
+          <aside className="thin-scroll hidden w-[280px] shrink-0 overflow-y-auto py-5 xl:block">
+            <section className="card p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+                  Today
+                </h3>
+                <span className="text-[11px] text-muted">{overview?.today.dayName}</span>
+              </div>
+              {!overview ? (
+                <div className="h-24 animate-pulse rounded-lg bg-white/40" />
+              ) : overview.today.classes.length === 0 ? (
+                <p className="text-sm text-muted">No classes are scheduled today.</p>
+              ) : (
+                <ul className="flex flex-col gap-2.5">
+                  {overview.today.classes.map((c) => (
+                    <li key={c.period} className="flex gap-2.5">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-brand-soft text-[10px] font-semibold text-brand">
+                        {c.period}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[13px] font-medium leading-tight">
+                          {c.title}
+                          {c.code && (
+                            <span className="font-normal text-muted"> ({c.code})</span>
+                          )}
+                        </p>
+                        <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted">
+                          <Clock className="h-3 w-3" /> {c.time}
+                          {c.room && (
+                            <>
+                              <span className="mx-0.5">·</span>
+                              <MapPin className="h-3 w-3" /> {c.room}
+                            </>
+                          )}
+                        </p>
                       </div>
-                      <ul className="flex flex-col gap-2">
-                        {overview.today.classes.slice(0, 3).map((c) => (
-                          <li key={c.period} className="flex items-center gap-2.5">
-                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-brand-soft text-[10px] font-semibold text-brand">
-                              {c.period}
-                            </span>
-                            <span className="min-w-0 flex-1 truncate text-[13px]">
-                              {c.title}
-                            </span>
-                            <span className="shrink-0 text-[11px] text-muted">{c.time}</span>
-                          </li>
-                        ))}
-                      </ul>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="card mt-4 p-4">
+              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+                Next examination
+              </h3>
+              {nextExam ? (
+                <>
+                  <p className="mt-2 text-sm font-medium leading-snug">{nextExam.title}</p>
+                  <p className="mt-1 text-[11px] text-muted">{nextExam.date}</p>
+                </>
+              ) : (
+                <p className="mt-2 text-sm text-muted">No examination is scheduled.</p>
+              )}
+            </section>
+
+            <section className="card mt-4 p-4">
+              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+                Your selection
+              </h3>
+              <p className="mt-2 text-sm font-medium">
+                {dept.code} · Semester {semester}
+              </p>
+              <button
+                onClick={() => setShowPicker(true)}
+                className="pressable mt-2 text-[11px] font-medium text-brand hover:underline"
+              >
+                Change department or semester
+              </button>
+            </section>
+          </aside>
+
+          {/* Chat panel */}
+          <main className="card my-5 flex min-w-0 flex-1 flex-col overflow-hidden">
+            <div ref={scrollRef} className="thin-scroll flex-1 overflow-y-auto px-5 py-5">
+              {messages.length === 0 ? (
+                <div className="flex min-h-full items-center justify-center">
+                  <div className="w-full max-w-xl animate-fade-up">
+                    <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-white/70 px-3 py-1 text-[11px] font-medium text-muted">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      {dept.code} · Semester {semester}
                     </div>
-                  )}
+                    <h2 className="font-display text-3xl leading-tight tracking-tight">
+                      How may I assist you today?
+                    </h2>
+                    <p className="mt-2 text-sm leading-relaxed text-muted">
+                      You may ask about your timetable, attendance, announcements, events
+                      or the academic calendar.
+                    </p>
+
+                    <div className="mt-6 grid gap-2 sm:grid-cols-2">
+                      {SUGGESTIONS.map((s) => (
+                        <button
+                          key={s}
+                          onClick={() => send(s)}
+                          className="pressable group flex items-center justify-between gap-3 rounded-xl border border-line bg-white/70 px-3.5 py-3 text-left text-sm transition hover:border-brand/40 hover:bg-white"
+                        >
+                          <span>{s}</span>
+                          <ChevronRight className="h-4 w-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-brand" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               ) : (
                 <div className="mx-auto flex max-w-2xl flex-col gap-5">
@@ -439,7 +488,7 @@ export default function StudentApp({ collegeName }: { collegeName: string }) {
             </div>
 
             {/* Composer */}
-            <div className="shrink-0 pb-4 pt-2">
+            <div className="shrink-0 border-t border-line px-4 pb-4 pt-3">
               <div className="mx-auto max-w-2xl">
                 {error && (
                   <p className="mb-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">
@@ -451,7 +500,7 @@ export default function StudentApp({ collegeName }: { collegeName: string }) {
                     e.preventDefault();
                     send(input);
                   }}
-                  className="flex items-end gap-2 rounded-2xl border border-line bg-white/70 p-2 shadow-[0_18px_40px_-30px_rgba(14,22,38,0.55)] backdrop-blur-xl transition focus-within:border-brand/50 focus-within:bg-white/90"
+                  className="flex items-end gap-2 rounded-2xl border border-line bg-white/80 p-2 shadow-[0_18px_40px_-30px_rgba(11,18,32,0.55)] transition focus-within:border-brand/50 focus-within:bg-white"
                 >
                   <textarea
                     ref={textareaRef}
@@ -470,7 +519,7 @@ export default function StudentApp({ collegeName }: { collegeName: string }) {
                   <button
                     type="submit"
                     disabled={!input.trim() || streaming}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition hover:bg-brand-dark disabled:opacity-40"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition hover:bg-brand-dark active:scale-95 disabled:opacity-40"
                     aria-label="Send"
                   >
                     <Send className="h-4.5 w-4.5" />
@@ -484,51 +533,10 @@ export default function StudentApp({ collegeName }: { collegeName: string }) {
             </div>
           </main>
 
-          {/* Sidebar */}
-          <aside className="thin-scroll hidden w-[340px] shrink-0 overflow-y-auto py-6 xl:block">
+          {/* Right rail */}
+          <aside className="thin-scroll hidden w-[300px] shrink-0 overflow-y-auto py-5 lg:block">
             {overview ? (
               <div className="flex flex-col gap-4">
-                <section className="card p-4">
-                  <div className="mb-3 flex items-center justify-between">
-                    <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
-                      Today
-                    </h3>
-                    <span className="text-[11px] text-muted">
-                      {overview.today.dayName}, {overview.today.date}
-                    </span>
-                  </div>
-                  {overview.today.classes.length === 0 ? (
-                    <p className="text-sm text-muted">No classes are scheduled today.</p>
-                  ) : (
-                    <ul className="flex flex-col gap-2.5">
-                      {overview.today.classes.map((c) => (
-                        <li key={c.period} className="flex gap-2.5">
-                          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-brand-soft text-[10px] font-semibold text-brand">
-                            {c.period}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="truncate text-[13px] font-medium leading-tight">
-                              {c.title}
-                              {c.code && (
-                                <span className="font-normal text-muted"> ({c.code})</span>
-                              )}
-                            </p>
-                            <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted">
-                              <Clock className="h-3 w-3" /> {c.time}
-                              {c.room && (
-                                <>
-                                  <span className="mx-0.5">·</span>
-                                  <MapPin className="h-3 w-3" /> {c.room}
-                                </>
-                              )}
-                            </p>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
-
                 <section className="card p-4">
                   <div className="mb-3 flex items-center justify-between">
                     <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
@@ -536,7 +544,7 @@ export default function StudentApp({ collegeName }: { collegeName: string }) {
                     </h3>
                     <button
                       onClick={() => setView("calendar")}
-                      className="text-[11px] text-brand hover:underline"
+                      className="pressable text-[11px] font-medium text-brand hover:underline"
                     >
                       Calendar
                     </button>
@@ -581,7 +589,7 @@ export default function StudentApp({ collegeName }: { collegeName: string }) {
                     </h3>
                     <button
                       onClick={() => setView("calendar")}
-                      className="text-[11px] text-brand hover:underline"
+                      className="pressable text-[11px] font-medium text-brand hover:underline"
                     >
                       View all
                     </button>

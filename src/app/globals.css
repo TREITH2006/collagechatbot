@@ -4,9 +4,9 @@
   /* Cream · navy · blue — formal college palette */
   --color-paper: #f5f1e8;
   --color-surface: #ffffff;
-  --color-ink: #0e1626;
-  --color-muted: #5c6675;
-  --color-line: rgba(14, 22, 38, 0.1);
+  --color-ink: #0b1220;
+  --color-muted: #46505f;
+  --color-line: rgba(11, 18, 32, 0.12);
   --color-brand: #2f6bff;
   --color-brand-dark: #1e4fd6;
   --color-brand-soft: #e4ecff;
@@ -100,6 +100,22 @@
   .btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  /* Touch / click feedback for cards and list rows */
+  .pressable {
+    transition:
+      transform 0.16s ease,
+      box-shadow 0.16s ease,
+      border-color 0.16s ease,
+      background-color 0.16s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pressable:active {
+    transform: scale(0.98);
   }
   .btn-primary {
     background: var(--color-brand);

@@ -115,7 +115,7 @@ export default function AdminDashboard({ collegeName }: { collegeName: string })
               <button
                 key={t.id}
                 onClick={() => setTab(t.id)}
-                className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition ${
+                className={`pressable flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition ${
                   isActive
                     ? "bg-brand-soft font-medium text-brand"
                     : "text-muted hover:bg-white/50 hover:text-ink"
@@ -206,7 +206,7 @@ export default function AdminDashboard({ collegeName }: { collegeName: string })
           </div>
         )}
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
+        <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 sm:px-6">
           <div className="mb-4 hidden lg:block">
             <h1 className="font-display text-2xl font-semibold tracking-tight">
               {active.label}

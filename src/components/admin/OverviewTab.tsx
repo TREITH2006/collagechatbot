@@ -33,10 +33,10 @@ export default function OverviewTab({
   }, [department, semester]);
 
   const cards = [
-    { label: "Subjects", value: stats?.subjects, tab: "subjects" as const },
-    { label: "Timetable slots", value: stats?.timetableSlots, tab: "timetable" as const },
-    { label: "Announcements", value: stats?.announcements, tab: "announcements" as const },
-    { label: "Files", value: stats?.documents, tab: "files" as const },
+    { label: "Subjects", value: stats?.subjects, tab: "subjects" as const, icon: Users },
+    { label: "Timetable slots", value: stats?.timetableSlots, tab: "timetable" as const, icon: BookOpen },
+    { label: "Announcements", value: stats?.announcements, tab: "announcements" as const, icon: Megaphone },
+    { label: "Files", value: stats?.documents, tab: "files" as const, icon: FileText },
   ];
 
   return (
@@ -67,22 +67,28 @@ export default function OverviewTab({
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {cards.map((c) => (
-          <button
-            key={c.label}
-            onClick={() => onNavigate(c.tab)}
-            className="card p-4 text-left transition hover:border-brand/40 hover:shadow-sm"
-          >
-            <p className="text-2xl font-semibold tabular-nums">{c.value ?? "—"}</p>
-            <p className="mt-0.5 text-xs text-muted">{c.label}</p>
-          </button>
-        ))}
+        {cards.map((c) => {
+          const Icon = c.icon;
+          return (
+            <button
+              key={c.label}
+              onClick={() => onNavigate(c.tab)}
+              className="card pressable p-4 text-left transition hover:border-brand/40 hover:shadow-sm"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-soft text-brand">
+                <Icon className="h-4 w-4" />
+              </span>
+              <p className="mt-3 text-2xl font-semibold tabular-nums">{c.value ?? "—"}</p>
+              <p className="mt-0.5 text-xs text-muted">{c.label}</p>
+            </button>
+          );
+        })}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <button
           onClick={() => onNavigate("subjects")}
-          className="card flex items-center gap-3 p-4 text-left transition hover:border-brand/40"
+          className="card pressable flex items-center gap-3 p-4 text-left transition hover:border-brand/40"
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
             <Users className="h-5 w-5" />
@@ -94,7 +100,7 @@ export default function OverviewTab({
         </button>
         <button
           onClick={() => onNavigate("timetable")}
-          className="card flex items-center gap-3 p-4 text-left transition hover:border-brand/40"
+          className="card pressable flex items-center gap-3 p-4 text-left transition hover:border-brand/40"
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
             <BookOpen className="h-5 w-5" />
@@ -106,7 +112,7 @@ export default function OverviewTab({
         </button>
         <button
           onClick={() => onNavigate("announcements")}
-          className="card flex items-center gap-3 p-4 text-left transition hover:border-brand/40"
+          className="card pressable flex items-center gap-3 p-4 text-left transition hover:border-brand/40"
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-soft text-amber">
             <Megaphone className="h-5 w-5" />
@@ -118,7 +124,7 @@ export default function OverviewTab({
         </button>
         <button
           onClick={() => onNavigate("files")}
-          className="card flex items-center gap-3 p-4 text-left transition hover:border-brand/40"
+          className="card pressable flex items-center gap-3 p-4 text-left transition hover:border-brand/40"
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-paper text-ink">
             <FileText className="h-5 w-5" />

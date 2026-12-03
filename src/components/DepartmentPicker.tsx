@@ -86,7 +86,7 @@ export default function DepartmentPicker({
               <button
                 key={s}
                 onClick={() => setSemester(s)}
-                className={`rounded-xl border py-3 text-sm font-semibold transition ${
+                className={`pressable rounded-xl border py-3 text-sm font-semibold transition ${
                   semester === s
                     ? "border-brand bg-brand text-white shadow-sm"
                     : "border-line bg-white/60 text-ink hover:border-brand/40 hover:bg-white"
@@ -116,7 +116,7 @@ export default function DepartmentPicker({
 
   /* ── Step 1: department ── */
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col justify-center px-5 py-10">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[1440px] flex-col justify-center px-6 py-10">
       <div className="mb-8 flex items-center justify-between">
         <Logo size={40} />
         <div className="flex items-center gap-4">
@@ -137,7 +137,7 @@ export default function DepartmentPicker({
         </div>
       </div>
 
-      <div className="grid items-start gap-10 lg:grid-cols-[1.08fr_0.92fr]">
+      <div className="grid items-start gap-12 lg:grid-cols-[1.08fr_0.92fr]">
         {/* Left: identity + departments */}
         <div className="animate-fade-up">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-white/60 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted backdrop-blur">
@@ -145,7 +145,7 @@ export default function DepartmentPicker({
             Official campus information assistant
           </div>
 
-          <h1 className="font-display text-[2.5rem] leading-[1.04] tracking-tight text-ink sm:text-[3.4rem]">
+          <h1 className="font-display text-[2.6rem] leading-[1.04] tracking-tight text-ink sm:text-[3.6rem] lg:text-[4.2rem]">
             {lead}
             <br />
             <span className="text-shimmer">{tail}</span>
@@ -161,7 +161,7 @@ export default function DepartmentPicker({
               <button
                 key={d.code}
                 onClick={() => setDept(d)}
-                className="group card animate-fade-up flex items-center gap-3.5 p-3.5 text-left transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-[0_12px_32px_-20px_rgba(47,107,255,0.6)]"
+                className="group card pressable animate-fade-up flex items-center gap-3.5 p-3.5 text-left transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-[0_12px_32px_-20px_rgba(47,107,255,0.6)]"
                 style={{ animationDelay: `${80 + i * 45}ms` }}
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft font-display text-[13px] font-semibold text-brand">
